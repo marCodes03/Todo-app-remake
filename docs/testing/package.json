@@ -1,0 +1,22 @@
+{
+  "name": "aether-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright product test suite for the Aether Productivity Suite",
+  "type": "module",
+  "scripts": {
+    "install:browsers": "playwright install chromium",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:feature": "playwright test",
+    "list": "playwright test --list",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.0"
+  }
+}

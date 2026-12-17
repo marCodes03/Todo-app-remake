@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether Productivity Suite — Bento & Soft UI Prototype</title>
+  <meta name="description" content="Aether Productivity Suite: Bento Box Grid & Soft UI Evolution with Kanban, Pomodoro Timer, Analytics, and AI Copilot." />
+
+  <!-- Typography: Geist and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!--
+    Tailwind handles every generic layout/spacing/typography utility used
+    below (flex, grid, p-6, gap-6, text-xs, rounded-xl, md:col-span-2, and
+    so on). The config maps each Aether brand token to the CSS variables
+    defined in styles.css, so bg-canvas/bg-surface/text-primary/etc. track
+    the active theme, and opacity modifiers (bg-mint/30, bg-canvas/80)
+    work via the rgb(var(..) / <alpha-value>) pattern. Dark mode is driven
+    by the existing html[data-theme="dark"] attribute, not a `dark` class.
+  -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['selector', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Geist', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['Geist Mono', 'monospace'],
+          },
+          colors: {
+            canvas: 'rgb(var(--tw-canvas) / <alpha-value>)',
+            surface: 'rgb(var(--tw-surface) / <alpha-value>)',
+            surfaceInset: 'var(--color-surface-inset)',
+            celeste: 'rgb(var(--tw-celeste) / <alpha-value>)',
+            mint: 'rgb(var(--tw-mint) / <alpha-value>)',
+            aetherGreen: 'rgb(var(--tw-aetherGreen) / <alpha-value>)',
+            haloYellow: '#FFF9C4',
+            coralRed: 'rgb(var(--tw-coralRed) / <alpha-value>)',
+            ancientForest: '#2F4F4F',
+            cosmicDust: '#555555',
+            lunarGold: '#DAA520',
+            crimsonRed: '#D32F2F',
+            abyssal: '#008080',
+            midnightNebula: '#191970',
+            primary: 'var(--color-text-primary)',
+            muted: 'var(--color-text-muted)',
+          },
+          borderColor: {
+            card: 'var(--color-border-card)',
+          },
+          boxShadow: {
+            'soft-sm': 'var(--shadow-soft-sm)',
+            'soft-md': 'var(--shadow-soft-md)',
+            'soft-lg': 'var(--shadow-soft-lg)',
+            'soft-inset': 'var(--shadow-soft-inset)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-canvas text-primary antialiased min-h-screen flex overflow-hidden">
+
+  <!-- ============================================================ -->
+  <!-- 1. LEFT SIDEBAR NAVIGATION (COLLAPSIBLE DOCK)                -->
+  <!-- ============================================================ -->
+  <aside id="sidebar" class="sidebar flex flex-col justify-between p-4 border-r border-card transition-all duration-300 z-30">
+    <div class="sidebar-top flex flex-col gap-6">
+      <!-- Brand Logo & Header -->
+      <div class="brand-header flex items-center justify-between">
+        <div class="flex items-center gap-3 overflow-hidden cursor-pointer" id="nav-brand-logo">
+          <div class="logo-orb flex items-center justify-center rounded-xl bg-celeste text-ancientForest shadow-soft-sm">
+            <i data-lucide="sparkles" class="w-5 h-5 text-ancientForest"></i>
+          </div>
+          <span class="brand-title font-display text-xl font-bold tracking-tight sidebar-label">Aether</span>
+        </div>
+        <button id="sidebar-toggle-btn" class="icon-btn text-muted hover:text-primary" title="Toggle Sidebar (Expand/Collapse)" aria-label="Toggle sidebar" aria-pressed="false">
+          <i data-lucide="panel-left-close" class="w-4 h-4 sidebar-toggle-icon"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="nav-menu flex flex-col gap-1.5" aria-label="Main Navigation">
+        <button class="nav-item active" data-view="dashboard" id="nav-dashboard" aria-current="page">
+          <i data-lucide="layout-grid" class="nav-icon"></i>
+          <span class="nav-label sidebar-label">Bento Hub</span>
+          <span class="nav-badge sidebar-label" id="sidebar-hq-badge">HQ</span>
+        </button>
+
+        <button class="nav-item" data-view="kanban" id="nav-kanban">
+          <i data-lucide="kanban" class="nav-icon"></i>
+          <span class="nav-label sidebar-label">Kanban Tasks</span>
+          <span class="nav-badge sidebar-label" id="sidebar-active-task-count">0</span>
+        </button>
+
+        <button class="nav-item" data-view="pomodoro" id="nav-pomodoro">
+          <i data-lucide="timer" class="nav-icon"></i>
+          <span class="nav-label sidebar-label">Focus Timer</span>
+          <span class="timer-indicator-dot" id="sidebar-timer-dot" aria-hidden="true"></span>
+        </button>
+
+        <button class="nav-item" data-view="analytics" id="nav-analytics">
+          <i data-lucide="bar-chart-3" class="nav-icon"></i>
+          <span class="nav-label sidebar-label">Analytics</span>
+        </button>
+
+        <button class="nav-item" data-view="notepad" id="nav-notepad">
+          <i data-lucide="file-text" class="nav-icon"></i>
+          <span class="nav-label sidebar-label">Notepad</span>
+        </button>
+
+        <button class="nav-item" data-view="calendar" id="nav-calendar">
+          <i data-lucide="calendar" class="nav-icon"></i>
+          <span class="nav-label sidebar-label">Schedule</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sidebar Bottom: Theme Switcher & User Profile -->
+    <div class="sidebar-bottom flex flex-col gap-3 pt-4 border-t border-card">
+      <!-- Theme Switcher Pill -->
+      <div class="theme-switch-container flex items-center justify-between p-1.5 rounded-xl bg-surfaceInset border border-card shadow-soft-inset">
+        <button id="theme-light-btn" class="theme-btn active" title="Light Theme (Frosted Ice)" aria-pressed="true">
+          <i data-lucide="sun" class="w-4 h-4"></i>
+          <span class="sidebar-label text-xs font-semibold ml-1.5">Light</span>
+        </button>
+        <button id="theme-dark-btn" class="theme-btn" title="Dark Theme (Abyssal Cosmic)" aria-pressed="false">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+          <span class="sidebar-label text-xs font-semibold ml-1.5">Dark</span>
+        </button>
+      </div>
+
+      <!-- User Profile Card -->
+      <div class="relative">
+        <button class="user-profile-card flex items-center gap-3 p-2 rounded-xl bg-surface border border-card shadow-soft-sm cursor-pointer hover:shadow-soft-md transition-all w-full" id="user-profile-menu-trigger" aria-haspopup="menu" aria-expanded="false">
+          <div class="user-avatar rounded-lg flex items-center justify-center font-bold text-xs bg-mint text-ancientForest">
+            EA
+          </div>
+          <div class="flex flex-col min-w-0 sidebar-label text-left">
+            <span class="text-xs font-bold truncate">Ethan Armstrong</span>
+            <span class="text-[10px] text-muted truncate">Lead Architect</span>
+          </div>
+          <i data-lucide="more-vertical" class="w-3.5 h-3.5 text-muted ml-auto sidebar-label"></i>
+        </button>
+
+        <!-- Profile Popover (demo-only actions; no real backend yet) -->
+        <div id="user-profile-menu" role="menu" aria-label="Account menu" class="profile-menu w-56" hidden>
+          <button role="menuitem" class="profile-menu-item" id="profile-menu-shortcuts">
+            <i data-lucide="keyboard" class="w-3.5 h-3.5"></i>
+            <span>Keyboard Shortcuts</span>
+          </button>
+          <button role="menuitem" class="profile-menu-item" id="profile-menu-account">
+            <i data-lucide="user" class="w-3.5 h-3.5"></i>
+            <span>Account Settings</span>
+          </button>
+          <div class="profile-menu-divider"></div>
+          <button role="menuitem" class="profile-menu-item text-coralRed" id="profile-menu-signout">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================ -->
+  <!-- 2. MAIN APP CONTENT AREA                                     -->
+  <!-- ============================================================ -->
+  <main class="main-content flex-1 flex flex-col h-screen overflow-hidden bg-canvas relative">
+
+    <!-- Top App Bar -->
+    <header class="app-header flex items-center justify-between px-8 py-4 border-b border-card bg-canvas/80 backdrop-blur-md z-20">
+      <div class="flex items-center gap-4">
+        <div>
+          <h1 id="page-title" class="font-display text-2xl font-bold tracking-tight">Bento Workspace</h1>
+          <p id="page-subtitle" class="text-xs text-muted">Mindful productivity &amp; deep focus engine</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Quick Search Well -->
+        <div class="search-input-wrapper flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-surfaceInset border border-card shadow-soft-inset">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-muted"></i>
+          <input type="text" id="global-task-search" placeholder="Search tasks, notes, focus sessions..." aria-label="Search tasks, notes, and focus sessions" class="bg-transparent text-xs text-primary placeholder:text-muted focus:outline-none w-56" />
+          <kbd class="kbd-badge text-[10px] text-muted bg-surface px-1.5 py-0.5 rounded border border-card">⌘K</kbd>
+        </div>
+
+        <!-- Add Task Quick Button -->
+        <button id="header-add-task-btn" class="btn-primary flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-xl shadow-soft-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add Task</span>
+        </button>
+
+        <!-- Copilot Mini Trigger (Top bar alternative) -->
+        <button id="header-copilot-trigger" class="btn-ghost flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl" title="Open AI Copilot">
+          <i data-lucide="sparkles" class="w-4 h-4 text-celeste"></i>
+          <span>Copilot</span>
+        </button>
+
+        <!-- Sound Chime Feedback Toggle -->
+        <button id="sound-toggle-btn" class="icon-btn text-muted hover:text-primary" title="Toggle Focus Audio Feedback" aria-label="Toggle audio feedback" aria-pressed="true">
+          <i data-lucide="volume-2" class="w-4 h-4" id="sound-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic View Containers -->
+    <div class="view-viewport flex-1 overflow-y-auto p-6 md:p-8" id="viewport">
+
+      <!-- ============================================================ -->
+      <!-- VIEW A: BENTO HUB (DEFAULT INTEGRATED DASHBOARD)             -->
+      <!-- ============================================================ -->
+      <section id="view-dashboard" class="app-view active" role="tabpanel" aria-labelledby="nav-dashboard">
+        <div class="bento-grid grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+
+          <!-- Bento Cell 1: Hero Pomodoro Mini-Dial (2 Cols, 1 Row) -->
+          <div class="bento-card col-span-1 md:col-span-2 p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="p-2 rounded-lg bg-mint/30 text-ancientForest">
+                  <i data-lucide="flame" class="w-4 h-4 text-ancientForest"></i>
+                </div>
+                <div>
+                  <h3 class="font-display text-sm font-bold">Deep Work Session</h3>
+                  <p class="text-[11px] text-muted" id="bento-bound-task-name">No task attached</p>
+                </div>
+              </div>
+              <span class="badge badge-mint" id="bento-timer-status-badge">Ready</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-around gap-6 my-2">
+              <!-- Visual Mini Dial Arc -->
+              <div class="timer-dial-container relative w-36 h-36 flex items-center justify-center">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" class="dial-track-bg" stroke-width="8" fill="none" />
+                  <circle id="bento-dial-progress" cx="60" cy="60" r="50" class="dial-progress-arc" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="314.159" stroke-dashoffset="0" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="bento-timer-digits" class="font-mono text-3xl font-bold tracking-tight">25:00</span>
+                  <span class="text-[10px] text-muted uppercase font-bold tracking-wider mt-0.5" id="bento-timer-mode-label">Focus</span>
+                </div>
+              </div>
+
+              <!-- Controls & Pomodoro Counter -->
+              <div class="flex flex-col gap-3 min-w-[140px]">
+                <div class="flex items-center gap-2">
+                  <button id="bento-timer-toggle-btn" class="btn-primary flex-1 py-2 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span id="bento-timer-btn-text">Start</span>
+                  </button>
+                  <button id="bento-timer-reset-btn" class="btn-secondary p-2 rounded-xl text-muted hover:text-primary" title="Reset Timer">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+
+                <div class="p-3 rounded-xl bg-surfaceInset border border-card shadow-soft-inset flex items-center justify-between text-xs">
+                  <span class="text-muted">Today's Cycles:</span>
+                  <span class="font-mono font-bold text-primary flex items-center gap-1" id="bento-today-pomodoros">
+                    🍅 0 / 6
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-card flex items-center justify-between text-[11px] text-muted">
+              <span>Standard 25m Focus · 5m Short Break</span>
+              <button class="text-celeste hover:underline font-semibold" data-view-target="pomodoro">Open Full Timer →</button>
+            </div>
+          </div>
+
+          <!-- Bento Cell 2: Key Metric - Completion Rate (1 Col) -->
+          <div class="bento-card col-span-1 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-muted uppercase tracking-wider">Completion Rate</span>
+              <div class="p-1.5 rounded-lg bg-aetherGreen/30 text-ancientForest">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="my-3">
+              <div class="font-mono text-4xl font-bold text-primary tracking-tight" id="kpi-completion-rate">0%</div>
+              <p class="text-xs text-muted mt-1"><span id="kpi-completion-fraction">0 of 0</span> tasks completed</p>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full bg-surfaceInset h-2 rounded-full overflow-hidden border border-card">
+              <div id="kpi-completion-bar" class="bg-aetherGreen h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Bento Cell 3: Key Metric - Total Focus Hours (1 Col) -->
+          <div class="bento-card col-span-1 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-muted uppercase tracking-wider">Focus Time</span>
+              <div class="p-1.5 rounded-lg bg-celeste/40 text-ancientForest">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="my-3">
+              <div class="font-mono text-4xl font-bold text-primary tracking-tight" id="kpi-focus-hours">0.0h</div>
+              <p class="text-xs text-muted mt-1">Deep work logged this week</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-mint font-semibold">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+              <span id="kpi-focus-trend">This week's cumulative total</span>
+            </div>
+          </div>
+
+          <!-- Bento Cell 4: Kanban At-a-Glance (2 Cols, 1 Row) -->
+          <div class="bento-card col-span-1 md:col-span-2 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="trello" class="w-4 h-4 text-celeste"></i>
+                <h3 class="font-display text-sm font-bold">Active Sprint Tasks</h3>
+              </div>
+              <button class="text-xs text-celeste font-semibold hover:underline" data-view-target="kanban">View Full Board →</button>
+            </div>
+
+            <!-- Mini Task List -->
+            <div class="flex flex-col gap-2.5" id="bento-mini-task-list">
+              <!-- Dynamically populated via app.js -->
+            </div>
+          </div>
+
+          <!-- Bento Cell 5: Weekly Focus Bar Chart (1 Col) -->
+          <div class="bento-card col-span-1 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-muted uppercase tracking-wider">Weekly Activity</span>
+              <span class="text-[10px] text-muted font-mono">Mon - Sun</span>
+            </div>
+
+            <!-- Simple Visual Bar Chart — bars are rendered by app.js from state.weeklyFocusHours -->
+            <div class="flex items-end justify-between h-28 pt-4 gap-1.5" id="bento-weekly-chart">
+              <!-- Dynamically populated via app.js -->
+            </div>
+
+            <div class="text-[11px] text-muted text-center mt-2 font-mono" id="bento-peak-day-label">—</div>
+          </div>
+
+          <!-- Bento Cell 6: AI Copilot Quick Assistant (1 Col) -->
+          <div class="bento-card col-span-1 p-5 flex flex-col justify-between bg-gradient-to-br from-surface to-celeste/10 relative">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-6 h-6 rounded-full bg-celeste flex items-center justify-center text-ancientForest">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                </div>
+                <h4 class="font-display text-xs font-bold">Mindful Coach</h4>
+              </div>
+              <p class="text-xs text-primary leading-relaxed mt-2" id="bento-ai-insight">
+                Looking at your board for a recommendation…
+              </p>
+            </div>
+
+            <div class="mt-4 flex flex-col gap-2">
+              <button id="bento-ai-accept-action-btn" class="btn-primary py-2 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Focus on Recommended Task</span>
+              </button>
+              <button id="bento-open-chat-btn" class="btn-ghost py-1.5 text-[11px] text-muted hover:text-primary flex items-center justify-center gap-1">
+                <span>Ask Copilot for Advice</span>
+                <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW B: KANBAN BOARD VIEW                                    -->
+      <!-- ============================================================ -->
+      <section id="view-kanban" class="app-view" role="tabpanel" aria-labelledby="nav-kanban">
+        <div class="kanban-header flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-muted">Filter priority:</span>
+            <div class="flex items-center gap-1.5" id="kanban-priority-filters">
+              <button class="filter-pill active" data-priority="ALL">All</button>
+              <button class="filter-pill" data-priority="HIGH">High Priority</button>
+              <button class="filter-pill" data-priority="MEDIUM">Medium</button>
+              <button class="filter-pill" data-priority="LOW">Low</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="kanban-add-task-trigger" class="btn-primary text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-soft-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>New Task</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bento Kanban Columns (3 Asymmetric / Flexible Columns) -->
+        <div class="kanban-board grid grid-cols-1 md:grid-cols-3 gap-6">
+
+          <!-- Column 1: TODO -->
+          <div class="kanban-column bento-card p-4 flex flex-col" data-status="TODO">
+            <div class="column-header flex items-center justify-between pb-3 mb-3 border-b border-card">
+              <div class="flex items-center gap-2">
+                <div class="w-2.5 h-2.5 rounded-full bg-celeste"></div>
+                <h3 class="font-display text-sm font-bold">To Do</h3>
+                <span class="count-badge font-mono text-xs px-2 py-0.5 rounded-full bg-surfaceInset border border-card" id="count-todo">0</span>
+              </div>
+              <button class="icon-btn text-muted hover:text-primary quick-add-col-btn" data-target-status="TODO" title="Quick Add to To Do" aria-label="Quick add task to To Do">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="task-cards-container flex-1 flex flex-col gap-3 min-h-[350px]" id="column-cards-todo">
+              <!-- Task cards rendered here -->
+            </div>
+          </div>
+
+          <!-- Column 2: IN PROGRESS -->
+          <div class="kanban-column bento-card p-4 flex flex-col" data-status="IN_PROGRESS">
+            <div class="column-header flex items-center justify-between pb-3 mb-3 border-b border-card">
+              <div class="flex items-center gap-2">
+                <div class="w-2.5 h-2.5 rounded-full bg-mint"></div>
+                <h3 class="font-display text-sm font-bold">In Progress</h3>
+                <span class="count-badge font-mono text-xs px-2 py-0.5 rounded-full bg-surfaceInset border border-card" id="count-in-progress">0</span>
+              </div>
+              <button class="icon-btn text-muted hover:text-primary quick-add-col-btn" data-target-status="IN_PROGRESS" title="Quick Add to In Progress" aria-label="Quick add task to In Progress">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="task-cards-container flex-1 flex flex-col gap-3 min-h-[350px]" id="column-cards-in_progress">
+              <!-- Task cards rendered here -->
+            </div>
+          </div>
+
+          <!-- Column 3: DONE -->
+          <div class="kanban-column bento-card p-4 flex flex-col" data-status="DONE">
+            <div class="column-header flex items-center justify-between pb-3 mb-3 border-b border-card">
+              <div class="flex items-center gap-2">
+                <div class="w-2.5 h-2.5 rounded-full bg-aetherGreen"></div>
+                <h3 class="font-display text-sm font-bold">Done</h3>
+                <span class="count-badge font-mono text-xs px-2 py-0.5 rounded-full bg-surfaceInset border border-card" id="count-done">0</span>
+              </div>
+              <button id="clear-completed-tasks-btn" class="icon-btn text-muted hover:text-coralRed" title="Archive Completed Tasks" aria-label="Archive completed tasks">
+                <i data-lucide="archive" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="task-cards-container flex-1 flex flex-col gap-3 min-h-[350px]" id="column-cards-done">
+              <!-- Task cards rendered here -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW C: DEDICATED POMODORO TIMER VIEW                        -->
+      <!-- ============================================================ -->
+      <section id="view-pomodoro" class="app-view" role="tabpanel" aria-labelledby="nav-pomodoro">
+        <div class="max-w-2xl mx-auto flex flex-col items-center">
+
+          <!-- Mode Switcher Pills -->
+          <div class="flex items-center gap-2 p-1.5 rounded-2xl bg-surfaceInset border border-card shadow-soft-inset mb-8" role="tablist" aria-label="Timer mode">
+            <button class="timer-mode-pill active" data-mode="focus" role="tab" aria-selected="true">Focus (25m)</button>
+            <button class="timer-mode-pill" data-mode="shortBreak" role="tab" aria-selected="false">Short Break (5m)</button>
+            <button class="timer-mode-pill" data-mode="longBreak" role="tab" aria-selected="false">Long Break (15m)</button>
+          </div>
+
+          <!-- Hero Bento Circular Timer -->
+          <div class="bento-card p-10 rounded-3xl w-full flex flex-col items-center relative shadow-soft-md">
+
+            <!-- Dial Component -->
+            <div class="hero-timer-dial relative w-64 h-64 my-4 flex items-center justify-center">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="86" class="dial-track-bg" stroke-width="12" fill="none" />
+                <circle id="hero-dial-progress" cx="100" cy="100" r="86" class="dial-progress-arc" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="0" />
+              </svg>
+
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="hero-timer-digits" class="font-mono text-5xl font-bold tracking-tight" aria-live="polite">25:00</span>
+                <span class="text-xs text-muted uppercase font-bold tracking-wider mt-2" id="hero-timer-mode-title">Focus</span>
+              </div>
+            </div>
+
+            <!-- Task Binding Selector -->
+            <div class="w-full max-w-md my-4">
+              <label for="pomodoro-bind-task-select" class="block text-xs font-semibold text-muted mb-1.5">Attach to Kanban Task:</label>
+              <div class="relative">
+                <select id="pomodoro-bind-task-select" class="w-full px-4 py-2.5 rounded-xl bg-surfaceInset border border-card shadow-soft-inset text-xs text-primary focus:outline-none focus:ring-2 focus:ring-celeste/60">
+                  <option value="">-- None (Standalone Session) --</option>
+                  <!-- Populated via JS -->
+                </select>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-4 mt-4">
+              <button id="hero-timer-toggle-btn" class="btn-primary px-8 py-3.5 text-sm font-semibold rounded-2xl flex items-center gap-2 shadow-soft-md">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span id="hero-timer-btn-text">Start Focus</span>
+              </button>
+
+              <button id="hero-timer-reset-btn" class="btn-secondary px-5 py-3.5 text-sm font-semibold rounded-2xl flex items-center gap-2" title="Reset countdown">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Reset</span>
+              </button>
+
+              <button id="hero-timer-skip-btn" class="btn-ghost p-3.5 rounded-2xl text-muted hover:text-primary" title="Skip to next interval">
+                <i data-lucide="skip-forward" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Interval Stats -->
+            <div class="mt-8 pt-6 border-t border-card w-full flex items-center justify-around text-center">
+              <div>
+                <span class="block text-xs text-muted uppercase font-bold">Session</span>
+                <span class="font-mono text-lg font-bold" id="pomodoro-session-count">#1 of 4</span>
+              </div>
+              <div class="h-8 w-px bg-card"></div>
+              <div>
+                <span class="block text-xs text-muted uppercase font-bold">Goal Today</span>
+                <span class="font-mono text-lg font-bold text-mint">6 Pomodoros</span>
+              </div>
+              <div class="h-8 w-px bg-card"></div>
+              <div>
+                <span class="block text-xs text-muted uppercase font-bold">Completed</span>
+                <span class="font-mono text-lg font-bold text-celeste" id="pomodoro-completed-today">0</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW D: ANALYTICS & INSIGHTS VIEW                            -->
+      <!-- ============================================================ -->
+      <section id="view-analytics" class="app-view" role="tabpanel" aria-labelledby="nav-analytics">
+        <div class="bento-grid grid grid-cols-1 md:grid-cols-4 gap-6">
+
+          <!-- Metric 1: Total Completed Pomodoros -->
+          <div class="bento-card p-6 flex flex-col justify-between">
+            <span class="text-xs font-bold text-muted uppercase tracking-wider">Completed Pomodoros</span>
+            <div class="my-4">
+              <span class="font-mono text-4xl font-bold text-celeste" id="stat-total-poms">0</span>
+              <p class="text-xs text-muted mt-1" id="stat-poms-this-week">+0 this week</p>
+            </div>
+            <span class="badge badge-mint w-max">On Pace</span>
+          </div>
+
+          <!-- Metric 2: Total Hours -->
+          <div class="bento-card p-6 flex flex-col justify-between">
+            <span class="text-xs font-bold text-muted uppercase tracking-wider">Total Focus Time</span>
+            <div class="my-4">
+              <span class="font-mono text-4xl font-bold text-primary" id="stat-focus-hours">0.0h</span>
+              <p class="text-xs text-muted mt-1" id="stat-focus-sessions-note">Calculated from 0 sessions</p>
+            </div>
+            <span class="text-xs text-muted" id="stat-avg-per-day">Avg 0.0h/day</span>
+          </div>
+
+          <!-- Metric 3: Completion Rate -->
+          <div class="bento-card p-6 flex flex-col justify-between">
+            <span class="text-xs font-bold text-muted uppercase tracking-wider">Sprint Velocity</span>
+            <div class="my-4">
+              <span class="font-mono text-4xl font-bold text-aetherGreen" id="stat-sprint-velocity">0%</span>
+              <p class="text-xs text-muted mt-1">Tasks completed on time</p>
+            </div>
+            <div class="w-full bg-surfaceInset h-2 rounded-full overflow-hidden border border-card">
+              <div id="stat-sprint-velocity-bar" class="bg-aetherGreen h-full rounded-full" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Metric 4: Notes & Knowledge Linked -->
+          <div class="bento-card p-6 flex flex-col justify-between">
+            <span class="text-xs font-bold text-muted uppercase tracking-wider">Notes &amp; Specs</span>
+            <div class="my-4">
+              <span class="font-mono text-4xl font-bold text-lunarGold" id="stat-total-notes">0</span>
+              <p class="text-xs text-muted mt-1">Saved in this session</p>
+            </div>
+            <span class="text-xs text-muted">Resets on reload (demo storage)</span>
+          </div>
+
+          <!-- Asymmetric Wide Bento Chart (3 cols) -->
+          <div class="bento-card col-span-1 md:col-span-3 p-6 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-display text-base font-bold">Weekly Deep Work Distribution</h3>
+                <p class="text-xs text-muted">Focus hours logged Monday through Sunday</p>
+              </div>
+              <span class="badge badge-celeste">Current Week</span>
+            </div>
+
+            <!-- Full-width histogram, rendered by app.js from state.weeklyFocusHours -->
+            <div class="flex items-end justify-between h-48 pt-6 gap-3" id="analytics-weekly-chart">
+              <!-- Dynamically populated via app.js -->
+            </div>
+          </div>
+
+          <!-- Priority Weighting Breakdown (1 col) -->
+          <div class="bento-card col-span-1 p-6 flex flex-col justify-between">
+            <h3 class="font-display text-base font-bold mb-3">Task Priorities</h3>
+
+            <div class="flex flex-col gap-4 my-2" id="analytics-priority-breakdown">
+              <!-- Dynamically populated via app.js: High/Medium/Low bars -->
+            </div>
+
+            <p class="text-[11px] text-muted text-center mt-2">Live breakdown of open tasks</p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW E: NOTEPAD VIEW                                         -->
+      <!-- ============================================================ -->
+      <section id="view-notepad" class="app-view" role="tabpanel" aria-labelledby="nav-notepad">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-160px)]">
+
+          <!-- Notes Sidebar / Index (1 Col) -->
+          <div class="bento-card p-4 flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-card mb-3">
+              <span class="font-display text-sm font-bold">Notes &amp; Specs</span>
+              <button id="add-new-note-btn" class="btn-primary text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>New</span>
+              </button>
+            </div>
+            <div class="flex-1 overflow-y-auto flex flex-col gap-2" id="notes-list-container">
+              <!-- Dynamically populated via JS -->
+            </div>
+          </div>
+
+          <!-- Note Content Editor (2 Cols) -->
+          <div class="bento-card col-span-1 md:col-span-2 p-6 flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-3 border-b border-card mb-4">
+              <input type="text" id="note-editor-title" aria-label="Note title" class="font-display text-lg font-bold bg-transparent text-primary focus:outline-none w-2/3" placeholder="Note Title..." />
+              <div class="flex items-center gap-2">
+                <button id="note-ai-extract-btn" class="btn-ghost text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-celeste" title="Extracts actionable tasks from this note (demo heuristic, not real AI)">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>Extract Tasks</span>
+                </button>
+                <span class="text-[11px] text-muted font-mono" id="note-word-count">0 words</span>
+              </div>
+            </div>
+
+            <textarea id="note-editor-body" aria-label="Note content" class="flex-1 bg-transparent text-primary text-sm leading-relaxed resize-none focus:outline-none placeholder:text-muted/60" placeholder="Write markdown thoughts, meeting notes, or architecture specifications here..."></textarea>
+
+            <div class="pt-3 border-t border-card flex items-center justify-between text-xs text-muted">
+              <span>Saved in memory for this session only</span>
+              <span class="text-mint font-semibold flex items-center gap-1" id="note-save-indicator">
+                <i data-lucide="check" class="w-3 h-3"></i> Saved
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW F: CALENDAR & SCHEDULE VIEW                             -->
+      <!-- ============================================================ -->
+      <section id="view-calendar" class="app-view" role="tabpanel" aria-labelledby="nav-calendar">
+        <div class="bento-card p-6">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+              <h3 class="font-display text-lg font-bold">Sprint Calendar</h3>
+              <span class="badge badge-celeste" id="calendar-month-badge">—</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="calendar-prev-month-btn" class="icon-btn" title="Previous Month" aria-label="Previous month"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <button id="calendar-next-month-btn" class="icon-btn" title="Next Month" aria-label="Next month"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+
+          <!-- Calendar Grid Preview -->
+          <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-muted mb-2">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-2" id="calendar-days-grid">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- 3. FLOATING AI COPILOT TRIGGER & SLIDING DRAWER              -->
+  <!-- ============================================================ -->
+  <!-- Floating Tactile Trigger Button -->
+  <button id="ai-copilot-toggle" class="ai-trigger-fab fixed bottom-6 right-6 z-40" title="Open Aether AI Copilot" aria-label="Open Aether Copilot" aria-haspopup="dialog" aria-expanded="false">
+    <div class="fab-ambient-ring"></div>
+    <div class="fab-inner">
+      <i data-lucide="sparkles" class="w-6 h-6 text-ancientForest dark:text-white"></i>
+    </div>
+  </button>
+
+  <!-- Sliding Frosted Glassmorphic Copilot Drawer -->
+  <aside id="ai-copilot-drawer" class="copilot-drawer w-96 flex flex-col" role="dialog" aria-modal="true" aria-label="Aether Copilot" aria-hidden="true">
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-card flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-celeste flex items-center justify-center text-ancientForest">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 class="font-display text-sm font-bold">Aether Copilot</h3>
+          <div class="flex items-center gap-1.5 text-[10px] text-muted">
+            <span class="w-2 h-2 rounded-full bg-mint animate-pulse"></span>
+            <span>Demo assistant · rule-based, not a real model</span>
+          </div>
+        </div>
+      </div>
+      <button id="close-copilot-drawer-btn" class="icon-btn text-muted hover:text-primary" aria-label="Close Copilot drawer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Quick Chips Suggestions -->
+    <div class="p-3 border-b border-card flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
+      <button class="copilot-chip" data-chip-prompt="What should I focus on next?">🎯 What to focus on?</button>
+      <button class="copilot-chip" data-chip-prompt="Deconstruct active tasks into subtasks">🔨 Deconstruct task</button>
+      <button class="copilot-chip" data-chip-prompt="Plan 3 pomodoros for refactoring">🍅 Plan 3 poms</button>
+    </div>
+
+    <!-- Chat Message Stream -->
+    <div class="flex-1 p-4 overflow-y-auto flex flex-col gap-3.5" id="copilot-chat-stream" aria-live="polite">
+      <!-- Initial Welcome Message from Copilot -->
+      <div class="chat-message copilot flex flex-col gap-1">
+        <div class="message-bubble copilot-bubble p-4 rounded-2xl rounded-tl-sm text-xs leading-relaxed shadow-soft-sm">
+          👋 Hi, I'm a small rule-based helper for this demo. You can ask me to:
+          <ul class="list-disc list-inside mt-2 space-y-1 text-muted">
+            <li>Suggest what to focus on next</li>
+            <li>Break a task into a few starter subtasks</li>
+            <li>Plan a short run of pomodoros</li>
+          </ul>
+        </div>
+        <span class="text-[10px] text-muted font-mono ml-1">Just now</span>
+      </div>
+    </div>
+
+    <!-- Copilot Input Field & Actions -->
+    <div class="p-4 border-t border-card bg-surface/50">
+      <form id="copilot-input-form" class="flex flex-col gap-2">
+        <div class="relative">
+          <label for="copilot-input-field" class="sr-only">Message Copilot</label>
+          <textarea id="copilot-input-field" rows="2" placeholder="Ask Copilot, or type e.g. 'Add task Write API tests tomorrow at 3pm 2 pomodoros high priority'..." class="w-full px-3.5 py-2.5 rounded-xl bg-surfaceInset border border-card shadow-soft-inset text-xs text-primary placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-celeste/60 resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] text-muted">Simple natural-language parser (demo)</span>
+          <button type="submit" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
+            <span>Send</span>
+            <i data-lucide="send" class="w-3 h-3"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ============================================================ -->
+  <!-- 4. MODALS & POPUPS                                           -->
+  <!-- ============================================================ -->
+  <!-- Add / Edit Task Modal Drawer -->
+  <div id="task-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="task-modal-title" aria-hidden="true">
+    <div class="modal-card w-full max-w-lg p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-card mb-4">
+        <h3 class="font-display text-base font-bold" id="task-modal-title">Create New Task</h3>
+        <button id="close-task-modal-btn" class="icon-btn text-muted hover:text-primary" aria-label="Close dialog">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="task-form" class="flex flex-col gap-4">
+        <input type="hidden" id="task-id-input" value="" />
+
+        <div>
+          <label for="task-title-input" class="block text-xs font-semibold text-muted mb-1">Task Title *</label>
+          <input type="text" id="task-title-input" required placeholder="e.g. Implement PostgreSQL schema migrations" class="w-full px-3.5 py-2.5 rounded-xl bg-surfaceInset border border-card shadow-soft-inset text-xs text-primary focus:outline-none focus:ring-2 focus:ring-celeste/60" />
+        </div>
+
+        <div>
+          <label for="task-desc-input" class="block text-xs font-semibold text-muted mb-1">Description</label>
+          <textarea id="task-desc-input" rows="2" placeholder="Details, technical constraints, or acceptance criteria..." class="w-full px-3.5 py-2.5 rounded-xl bg-surfaceInset border border-card shadow-soft-inset text-xs text-primary focus:outline-none focus:ring-2 focus:ring-celeste/60 resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="task-priority-select" class="block text-xs font-semibold text-muted mb-1">Priority</label>
+            <select id="task-priority-select" class="w-full px-3 py-2 rounded-xl bg-surfaceInset border border-card shadow-soft-inset text-xs text-primary focus:outline-none focus:ring-2 focus:ring-celeste/60">
+              <option value="HIGH">High Priority</option>
+              <option value="MEDIUM" selected>Medium Priority</option>
+              <option value="LOW">Low Priority</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="task-status-select" class="block text-xs font-semibold text-muted mb-1">Initial Status</label>
+            <select id="task-status-select" class="w-full px-3 py-2 rounded-xl bg-surfaceInset border border-card shadow-soft-inset text-xs text-primary focus:outline-none focus:ring-2 focus:ring-celeste/60">
+              <option value="TODO">To Do</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="DONE">Done</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="task-pomodoros-input" class="block text-xs font-semibold text-muted mb-1">Est. Pomodoros (1-20)</label>
+            <input type="number" id="task-pomodoros-input" min="1" max="20" value="2" class="w-full px-3 py-2 rounded-xl bg-surfaceInset border border-card shadow-soft-inset text-xs text-primary focus:outline-none focus:ring-2 focus:ring-celeste/60 font-mono" />
+          </div>
+
+          <div>
+            <label for="task-due-date-input" class="block text-xs font-semibold text-muted mb-1">Target End Date</label>
+            <input type="date" id="task-due-date-input" class="w-full px-3 py-2 rounded-xl bg-surfaceInset border border-card shadow-soft-inset text-xs text-primary focus:outline-none focus:ring-2 focus:ring-celeste/60" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-card mt-2">
+          <button type="button" id="cancel-task-modal-btn" class="btn-ghost px-4 py-2 text-xs font-semibold rounded-xl">Cancel</button>
+          <button type="submit" class="btn-primary px-5 py-2 text-xs font-semibold rounded-xl shadow-soft-sm">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 5. TASK DETAIL SLIDE-OVER DRAWER                             -->
+  <!-- ============================================================ -->
+  <aside id="task-detail-drawer" class="task-detail-drawer w-[440px] max-w-[92vw] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="detail-task-title" aria-hidden="true">
+    <!-- Header -->
+    <div class="p-5 border-b border-card flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span id="detail-priority-badge" class="priority-chip priority-HIGH">HIGH</span>
+        <label for="detail-status-select" class="sr-only">Task status</label>
+        <select id="detail-status-select" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-surfaceInset border border-card focus:outline-none">
+          <option value="TODO">To Do</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="DONE">Done</option>
+        </select>
+      </div>
+      <button id="close-detail-drawer-btn" class="icon-btn text-muted hover:text-primary" aria-label="Close task details">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Body Content -->
+    <div class="flex-1 p-6 overflow-y-auto flex flex-col gap-5">
+      <!-- Title & Description -->
+      <div>
+        <h2 id="detail-task-title" class="font-display text-lg font-bold text-primary leading-tight mb-2">Task Title</h2>
+        <p id="detail-task-desc" class="text-xs text-muted leading-relaxed whitespace-pre-wrap">Task details and description.</p>
+      </div>
+
+      <!-- Focus Session Binding Card -->
+      <div class="p-4 rounded-2xl bg-surface border border-card shadow-soft-sm flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold text-muted uppercase tracking-wider block">Pomodoro Budget</span>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span class="text-xl font-bold font-mono text-primary" id="detail-poms-display">🍅 0 / 0</span>
+            <span class="text-[11px] text-muted font-medium" id="detail-poms-remaining">(0 remaining)</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="detail-increment-pom-btn" class="btn-secondary px-2.5 py-1.5 rounded-xl text-xs font-bold" title="Add 1 completed Pomodoro">+1</button>
+          <button id="detail-start-focus-btn" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-soft-sm">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Focus</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Deadline & Timing -->
+      <div class="flex items-center justify-between p-3.5 rounded-xl bg-surfaceInset border border-card text-xs">
+        <div class="flex items-center gap-2 text-muted">
+          <i data-lucide="calendar" class="w-4 h-4 text-celeste"></i>
+          <span>Deadline:</span>
+        </div>
+        <span class="font-bold text-primary" id="detail-due-date-display">No due date</span>
+      </div>
+
+      <!-- Subtasks Checklist Section -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="check-square" class="w-4 h-4 text-mint"></i>
+            <h4 class="font-display text-xs font-bold text-primary">Subtasks Checklist</h4>
+            <span class="text-[11px] font-mono font-bold text-muted" id="detail-subtask-progress-badge">0/0</span>
+          </div>
+          <!-- Demo auto-breakdown trigger (rule-based keyword split, not AI) -->
+          <button id="detail-ai-deconstruct-btn" class="btn-ghost text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 text-celeste font-semibold hover:bg-celeste/20" title="Splits this task's title into a few starter subtasks (demo heuristic, not real AI)">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-celeste"></i>
+            <span>Auto-Split</span>
+          </button>
+        </div>
+
+        <!-- Subtask Progress Bar -->
+        <div class="w-full bg-surfaceInset h-1.5 rounded-full overflow-hidden border border-card">
+          <div id="detail-subtask-progress-fill" class="bg-mint h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- Subtask Item List -->
+        <div class="flex flex-col gap-2" id="detail-subtasks-list">
+          <!-- Dynamically populated via JS -->
+        </div>
+
+        <!-- Quick Add Subtask Input -->
+        <form id="add-subtask-form" class="flex items-center gap-2 mt-1">
+          <label for="new-subtask-input" class="sr-only">New subtask</label>
+          <input type="text" id="new-subtask-input" placeholder="+ Add a new subtask and press enter..." class="flex-1 px-3 py-2 rounded-xl bg-surfaceInset border border-card shadow-soft-inset text-xs text-primary focus:outline-none focus:ring-2 focus:ring-celeste/50" />
+          <button type="submit" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold">Add</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="p-4 border-t border-card flex items-center justify-between bg-surface/50">
+      <button id="detail-edit-task-btn" class="btn-secondary px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5">
+        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+        <span>Edit Details</span>
+      </button>
+      <button id="detail-delete-task-btn" class="btn-ghost px-3.5 py-2 text-xs font-semibold rounded-xl text-coralRed hover:bg-coralRed/10 flex items-center gap-1.5">
+        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        <span>Delete</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============================================================ -->
+  <!-- 6. DELETE CONFIRMATION MODAL                                 -->
+  <!-- ============================================================ -->
+  <div id="delete-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-modal-title" aria-describedby="delete-confirm-task-title" aria-hidden="true">
+    <div class="modal-card w-full max-w-sm p-6 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-coralRed/20 text-coralRed flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-display text-base font-bold text-primary mb-1" id="delete-confirm-modal-title">Delete Task?</h3>
+      <p class="text-xs text-muted leading-relaxed mb-5" id="delete-confirm-task-title">Are you sure you want to delete this task? All subtask progress will be permanently lost.</p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="cancel-delete-modal-btn" class="btn-secondary px-4 py-2 text-xs font-semibold rounded-xl">Cancel</button>
+        <button id="confirm-delete-modal-btn" class="btn-primary px-5 py-2 text-xs font-semibold rounded-xl bg-coralRed text-white hover:bg-coralRed/90 shadow-soft-sm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Dynamic Chart Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip pointer-events-none fixed z-50 px-3 py-2 rounded-xl bg-surface border border-card shadow-soft-md text-xs font-semibold opacity-0" role="tooltip">
+    <div class="flex items-center gap-2">
+      <span id="tooltip-day" class="text-muted font-mono uppercase">—</span>
+      <span id="tooltip-hours" class="font-bold text-primary">—</span>
+    </div>
+    <div class="text-[10px] text-mint mt-0.5" id="tooltip-poms">—</div>
+  </div>
+
+  <!-- Toast Notification Center -->
+  <div id="toast-container" class="fixed bottom-6 left-6 z-50 flex flex-col gap-2 pointer-events-none" role="status" aria-live="polite"></div>
+
+  <!-- Application Logic Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+/* ============================================================ */
+/* AETHER DESIGN SYSTEM — Bento Box Grid & Soft UI Evolution     */
+/* Tokens below are taken directly from brand.md and             */
+/* docs/design/design-system.md — this file is a straight        */
+/* implementation of that spec, not a reinterpretation of it.     */
+/* ============================================================ */
+
+:root {
+  /* Typography */
+  --font-display: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', monospace;
+
+  /* Motion (design-system.md §7) */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 350ms;
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-fluid: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Brand foundation colors (brand.md §2) — identical in both themes */
+  --color-celeste: #B2EBF2;
+  --color-mint: #B2DFDB;
+  --color-aetherGreen: #C8E6C9;
+  --color-haloYellow: #FFF9C4;
+  --color-coralRed: #EF5350;
+  --color-ancientForest: #2F4F4F;
+  --color-cosmicDust: #555555;
+  --color-midnightNebula: #191970;
+  --color-abyssal: #008080;
+  --color-lunarGold: #DAA520;
+  --color-crimsonRed: #D32F2F;
+
+  /* RGB triplets for Tailwind's rgb(var(--x) / <alpha-value>) pattern —
+     only needed for colors actually used with an opacity modifier
+     (bg-mint/30, bg-coralRed/20, bg-canvas/80, etc.) in index.html. */
+  --tw-celeste: 178 235 242;
+  --tw-mint: 178 223 219;
+  --tw-aetherGreen: 200 230 201;
+  --tw-coralRed: 239 83 80;
+}
+
+/* ------------------------------------------------------------ */
+/* THEME: LIGHT MODE — "Frosted Ice" (brand.md §2.1)             */
+/* ------------------------------------------------------------ */
+html[data-theme="light"] {
+  --color-canvas: #E0F2F1;         /* Vapor Grey */
+  --color-surface: #FFFFFF;
+  --color-surface-inset: #E7F5F4;
+  --color-sidebar: #FFFFFF;
+  --color-text-primary: #2F4F4F;   /* Ancient Forest */
+  --color-text-muted: #555555;     /* Cosmic Dust */
+  --color-accent: #B2EBF2;         /* Celeste Blue */
+  --color-border-card: rgba(47, 79, 79, 0.08);
+
+  /* Elevation levels — brand.md §3.1 */
+  --shadow-soft-sm: 0 1px 3px rgba(47, 79, 79, 0.05), 0 4px 12px rgba(47, 79, 79, 0.04);
+  --shadow-soft-md: 0 4px 6px rgba(47, 79, 79, 0.04), 0 10px 24px rgba(47, 79, 79, 0.08);
+  --shadow-soft-lg: 0 10px 15px rgba(47, 79, 79, 0.04), 0 20px 36px rgba(47, 79, 79, 0.12);
+  --shadow-soft-inset: inset 0 2px 4px rgba(47, 79, 79, 0.06);
+
+  --dial-track: #E2ECEB;
+  --dial-progress: #008080;
+  --focus-ring-color: #008080;
+
+  --tw-canvas: 224 242 241;
+  --tw-surface: 255 255 255;
+}
+
+/* ------------------------------------------------------------ */
+/* THEME: DARK MODE — "Abyssal Cosmic" (brand.md §2.2)           */
+/* ------------------------------------------------------------ */
+html[data-theme="dark"] {
+  --color-canvas: #191970;         /* Midnight Nebula */
+  --color-surface: #1F1F7A;
+  --color-surface-inset: #141454;
+  --color-sidebar: #2F4F4F;        /* Ancient Forest */
+  --color-text-primary: #E0F2F1;   /* Vapor Tint */
+  --color-text-muted: #9E9E9E;     /* Cosmic Muted */
+  --color-accent: #008080;         /* Abyssal Stream */
+  --color-border-card: rgba(255, 255, 255, 0.08);
+
+  /* Elevation levels — brand.md §3.2 */
+  --shadow-soft-sm: 0 2px 4px rgba(0, 0, 0, 0.25), 0 6px 16px rgba(12, 12, 56, 0.4);
+  --shadow-soft-md: 0 4px 8px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(12, 12, 56, 0.6);
+  --shadow-soft-lg: 0 12px 24px rgba(0, 0, 0, 0.4), 0 24px 48px rgba(8, 8, 42, 0.8);
+  --shadow-soft-inset: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+
+  --dial-track: #151550;
+  --dial-progress: #B2DFDB;
+  --focus-ring-color: #B2EBF2;
+
+  --tw-canvas: 25 25 112;
+  --tw-surface: 31 31 122;
+}
+
+/* ------------------------------------------------------------ */
+/* BASE RESETS & GLOBAL TYPE                                    */
+/* ------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { color-scheme: light dark; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  background-color: var(--color-canvas);
+  color: var(--color-text-primary);
+  transition: background-color var(--duration-slow) ease, color var(--duration-slow) ease;
+}
+
+/* Tactile chrome (buttons, nav, pills) shouldn't text-select on repeat
+   clicks; everything else — notes, descriptions, chat text — stays
+   selectable, unlike a global user-select:none. */
+.nav-item, .icon-btn, .btn-primary, .btn-secondary, .btn-ghost,
+.theme-btn, .filter-pill, .timer-mode-pill, .copilot-chip, .kbd-badge {
+  user-select: none;
+}
+
+/* Visible keyboard focus everywhere — design-system.md §9.3 */
+:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border-card); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* NOTE on utilities: generic layout/spacing/typography/responsive classes
+   (flex, grid, p-6, gap-6, text-xs, rounded-xl, w-4, md:col-span-2, etc.)
+   and the brand-color/shadow/font utilities (bg-canvas, text-primary,
+   border-card, shadow-soft-sm, font-display, bg-mint/30, bg-canvas/80...)
+   are generated by Tailwind's CDN build from the tailwind.config block in
+   index.html <head>, which maps each Aether token to the CSS variables
+   defined above. This file only holds what Tailwind can't express:
+   component-specific rules, theme-aware overrides, keyframes, and the
+   soft-UI elevation/dial/modal mechanics below. */
+
+/* ------------------------------------------------------------ */
+/* SIDEBAR                                                       */
+/* ------------------------------------------------------------ */
+.sidebar {
+  width: 256px;
+  background-color: var(--color-sidebar);
+  flex-shrink: 0;
+  transition: width var(--duration-slow) var(--ease-soft);
+}
+.sidebar.collapsed { width: 80px; }
+.sidebar.collapsed .sidebar-label,
+.sidebar.collapsed .nav-badge,
+.sidebar.collapsed .profile-text,
+.sidebar.collapsed .profile-chevron {
+  display: none;
+}
+.sidebar.collapsed .theme-switch-container span { display: none; }
+
+.logo-orb { width: 36px; height: 36px; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-soft);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  width: 100%;
+}
+.nav-item:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-inset);
+  border-color: var(--color-border-card);
+}
+.nav-item.active {
+  color: var(--color-ancientForest);
+  background-color: var(--color-celeste);
+  border-color: transparent;
+  box-shadow: var(--shadow-soft-sm);
+}
+html[data-theme="dark"] .nav-item.active {
+  color: #FFFFFF;
+  background-color: var(--color-abyssal);
+}
+
+.nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: var(--color-surface-inset);
+  border: 1px solid var(--color-border-card);
+}
+.timer-indicator-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--color-mint);
+  margin-left: auto;
+  display: none;
+}
+.timer-indicator-dot.active { display: inline-block; animation: pulse-slow 2s infinite; }
+
+.theme-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+.theme-btn.active { background-color: var(--color-surface); color: var(--color-text-primary); box-shadow: var(--shadow-soft-sm); }
+
+.user-avatar { width: 32px; height: 32px; flex-shrink: 0; }
+
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 14px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-card);
+  box-shadow: var(--shadow-soft-sm);
+  cursor: pointer;
+  transition: box-shadow var(--duration-fast) ease;
+}
+.profile-trigger:hover { box-shadow: var(--shadow-soft-md); }
+
+.profile-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 224px;
+  padding: 6px;
+  border-radius: 14px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-card);
+  box-shadow: var(--shadow-soft-lg);
+  z-index: 40;
+}
+.profile-menu[hidden] { display: none; }
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
+}
+.profile-menu-item:hover { background-color: var(--color-surface-inset); }
+.profile-menu-divider { height: 1px; background: var(--color-border-card); margin: 4px 2px; }
+
+/* ------------------------------------------------------------ */
+/* BUTTONS & CONTROLS — design-system.md §6.2                    */
+/* ------------------------------------------------------------ */
+.btn-primary {
+  background-color: var(--color-celeste);
+  color: var(--color-ancientForest);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-soft);
+}
+html[data-theme="dark"] .btn-primary { background-color: var(--color-abyssal); color: #FFFFFF; }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--shadow-soft-md); }
+.btn-primary:active { transform: translateY(1px) scale(0.98); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-secondary {
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-card);
+  cursor: pointer;
+  box-shadow: var(--shadow-soft-sm);
+  transition: all var(--duration-fast) var(--ease-soft);
+}
+.btn-secondary:hover { background-color: var(--color-surface-inset); transform: translateY(-1px); box-shadow: var(--shadow-soft-md); }
+.btn-secondary:active { transform: translateY(1px) scale(0.98); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text-primary);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+.btn-ghost:hover { background-color: var(--color-surface-inset); border-color: var(--color-border-card); }
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--duration-fast) ease;
+}
+.icon-btn:hover { background-color: var(--color-surface-inset); }
+
+/* ------------------------------------------------------------ */
+/* BENTO CARDS — design-system.md §6.1                           */
+/* ------------------------------------------------------------ */
+.bento-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-card);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft-sm);
+  transition: transform var(--duration-normal) var(--ease-soft), box-shadow var(--duration-normal) var(--ease-soft);
+}
+.bento-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-soft-md); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border-card);
+}
+.badge-mint { background-color: rgba(178, 223, 219, 0.3); color: #00695C; }
+html[data-theme="dark"] .badge-mint { color: var(--color-mint); }
+.badge-celeste { background-color: rgba(178, 235, 242, 0.4); color: #006064; }
+html[data-theme="dark"] .badge-celeste { color: var(--color-celeste); }
+
+/* ------------------------------------------------------------ */
+/* VIEW ROUTING                                                  */
+/* ------------------------------------------------------------ */
+.app-view { display: none; }
+.app-view.active { display: block; animation: fadeIn var(--duration-normal) ease-out; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------------------------------------ */
+/* POMODORO DIAL — design-system.md §6.4                         */
+/* ------------------------------------------------------------ */
+.dial-track-bg { stroke: var(--dial-track); }
+.dial-progress-arc { stroke: var(--dial-progress); transition: stroke-dashoffset 1s linear; }
+
+.timer-mode-pill {
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+.timer-mode-pill.active { background-color: var(--color-surface); color: var(--color-text-primary); box-shadow: var(--shadow-soft-sm); }
+
+/* ------------------------------------------------------------ */
+/* KANBAN                                                        */
+/* ------------------------------------------------------------ */
+.filter-pill {
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--color-border-card);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+.filter-pill.active { background: var(--color-celeste); color: var(--color-ancientForest); border-color: transparent; box-shadow: var(--shadow-soft-sm); }
+html[data-theme="dark"] .filter-pill.active { background: var(--color-abyssal); color: #FFFFFF; }
+
+.kanban-column { transition: background-color var(--duration-fast) ease; }
+.kanban-column.drop-target { background-color: var(--color-surface-inset); }
+
+.task-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-card);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--shadow-soft-sm);
+  cursor: grab;
+  transition: transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+.task-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-soft-md); }
+.task-card.dragging { opacity: 0.5; cursor: grabbing; }
+.task-card.task-done .task-title { text-decoration: line-through; opacity: 0.65; }
+
+.priority-chip { font-size: 10px; font-weight: 700; font-family: var(--font-mono); padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+.priority-HIGH { background-color: rgba(239, 83, 80, 0.15); color: #D32F2F; }
+.priority-MEDIUM { background-color: rgba(218, 165, 32, 0.18); color: #9A6B00; }
+html[data-theme="dark"] .priority-MEDIUM { color: #FFD700; }
+.priority-LOW { background-color: rgba(178, 223, 219, 0.3); color: #00695C; }
+html[data-theme="dark"] .priority-LOW { color: var(--color-mint); }
+
+/* ------------------------------------------------------------ */
+/* FLOATING AI COPILOT — design-system.md §6.2 / brand.md §3.3   */
+/* ------------------------------------------------------------ */
+.ai-trigger-fab { width: 56px; height: 56px; border-radius: 9999px; border: none; background: transparent; cursor: pointer; position: relative; }
+.fab-ambient-ring { position: absolute; inset: -4px; border-radius: 9999px; border: 2px solid var(--color-celeste); opacity: 0.6; animation: pulse-slow 3s infinite; }
+html[data-theme="dark"] .fab-ambient-ring { border-color: var(--color-abyssal); }
+.fab-inner {
+  width: 100%; height: 100%; border-radius: 9999px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-card);
+  box-shadow: var(--shadow-soft-lg);
+  transition: transform var(--duration-fast) ease;
+  display: flex; align-items: center; justify-content: center;
+}
+.ai-trigger-fab:hover .fab-inner { transform: scale(1.06); }
+.ai-trigger-fab:active .fab-inner { transform: scale(0.95); }
+
+.copilot-chip {
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background-color: var(--color-surface-inset);
+  border: 1px solid var(--color-border-card);
+  color: var(--color-text-primary);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+.copilot-chip:hover { background-color: var(--color-celeste); color: var(--color-ancientForest); border-color: transparent; }
+html[data-theme="dark"] .copilot-chip:hover { background-color: var(--color-abyssal); color: #FFFFFF; }
+
+.message-bubble.user-bubble {
+  background-color: var(--color-surface-inset);
+  box-shadow: var(--shadow-soft-inset);
+  color: var(--color-text-primary);
+  align-self: flex-end;
+  border: 1px solid var(--color-border-card);
+}
+.message-bubble.copilot-bubble {
+  background: linear-gradient(135deg, var(--color-surface), rgba(178, 235, 242, 0.15));
+  border: 1px solid var(--color-border-card);
+  color: var(--color-text-primary);
+}
+html[data-theme="dark"] .message-bubble.copilot-bubble { background: linear-gradient(135deg, var(--color-surface), rgba(0, 128, 128, 0.2)); }
+
+/* ------------------------------------------------------------ */
+/* MODALS & DRAWERS — brand.md §3.3 glassmorphic blends          */
+/* ------------------------------------------------------------ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-normal) ease;
+  z-index: 50;
+}
+.modal-backdrop.open { opacity: 1; pointer-events: auto; }
+.modal-card {
+  transform: scale(0.96);
+  transition: transform var(--duration-normal) var(--ease-soft);
+  backdrop-filter: blur(20px);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-card);
+  border-radius: 24px;
+  box-shadow: var(--shadow-soft-lg);
+}
+.modal-backdrop.open .modal-card { transform: scale(1); }
+
+.copilot-drawer, .task-detail-drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  backdrop-filter: blur(20px);
+  background-color: var(--color-surface);
+  border-left: 1px solid var(--color-border-card);
+  box-shadow: var(--shadow-soft-lg);
+  transform: translateX(100%);
+  transition: transform var(--duration-slow) var(--ease-soft);
+  z-index: 50;
+}
+.task-detail-drawer.open, .copilot-drawer.open { transform: translateX(0); }
+
+/* ------------------------------------------------------------ */
+/* TOASTS                                                        */
+/* ------------------------------------------------------------ */
+.toast {
+  padding: 10px 16px;
+  border-radius: 14px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-card);
+  box-shadow: var(--shadow-soft-lg);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: toastIn var(--duration-normal) ease-out forwards;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+@keyframes pulse-slow {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.1); opacity: 0.2; }
+}
+
+/* ------------------------------------------------------------ */
+/* AMBIENT CANVAS LIGHTING                                        */
+/* ------------------------------------------------------------ */
+body::before {
+  content: '';
+  position: fixed;
+  top: -200px;
+  right: -200px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(178, 235, 242, 0.3) 0%, rgba(178, 223, 219, 0.12) 40%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+html[data-theme="dark"] body::before { background: radial-gradient(circle, rgba(0, 128, 128, 0.25) 0%, rgba(218, 165, 32, 0.08) 50%, transparent 70%); }
+
+/* ------------------------------------------------------------ */
+/* SUBTASK CHECKLIST                                              */
+/* ------------------------------------------------------------ */
+.subtask-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: var(--color-surface-inset);
+  border: 1px solid var(--color-border-card);
+  transition: border-color var(--duration-fast) ease;
+}
+.subtask-item:hover { border-color: var(--color-celeste); }
+.subtask-checkbox {
+  width: 18px; height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid var(--color-border-card);
+  background-color: var(--color-surface);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--duration-fast) ease;
+}
+.subtask-checkbox.checked { background-color: var(--color-mint); border-color: var(--color-mint); color: var(--color-ancientForest); }
+.subtask-title.completed { text-decoration: line-through; opacity: 0.55; }
+
+/* ------------------------------------------------------------ */
+/* CHARTS                                                         */
+/* ------------------------------------------------------------ */
+.chart-bar {
+  cursor: pointer;
+  transform-origin: bottom;
+  transition: transform var(--duration-fast) ease, filter var(--duration-fast) ease, height var(--duration-normal) var(--ease-soft);
+}
+.chart-bar:hover { transform: scaleY(1.05); filter: brightness(1.15); }
+.chart-tooltip { pointer-events: none; transition: opacity 120ms ease; }
+
+/* ------------------------------------------------------------ */
+/* RESPONSIVE                                                     */
+/* ------------------------------------------------------------ */
+@media (max-width: 768px) {
+  .sidebar { position: fixed; z-index: 30; height: 100vh; }
+}

@@ -1,0 +1,19 @@
+﻿node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Added for import from ETILT-021
+bin/
+obj/
+.vs/
+packages/
+*.user
+
